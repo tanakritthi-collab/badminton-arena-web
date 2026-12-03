@@ -1,0 +1,98 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+<div class="container my-5 py-4">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden mx-auto" style="max-width: 480px;">
+        <div class="card-header bg-dark text-white text-center py-4 border-bottom border-info border-4">
+            <h4 class="fw-bold mb-1 text-info"><i class="bi bi-lightning-charge-fill"></i> BADMINTON ARENA</h4>
+            <p class="small text-white-50 mb-0">ระบบจองสนามแบดมินตันออนไลน์ (Login & Register)</p>
+        </div>
+
+        <div class="card-body p-4 bg-white">
+            {% if form.errors %}
+                <div class="alert alert-danger border-0 shadow-sm small py-2 mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Username หรือ Password ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+                </div>
+            {% endif %}
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} border-0 shadow-sm small py-2 mb-3">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- แท็บสลับ เข้าสู่ระบบ / สมัครสมาชิก -->
+            <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded-3 border" id="authTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-bold" id="login-tab" data-bs-toggle="pill" data-bs-target="#login-pane" type="button">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> เข้าสู่ระบบ (Login)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold" id="register-tab" data-bs-toggle="pill" data-bs-target="#register-pane" type="button">
+                        <i class="bi bi-person-plus-fill me-1"></i> สมัครสมาชิก (Register)
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- ฟอร์มเข้าสู่ระบบ -->
+                <div class="tab-pane fade show active" id="login-pane">
+                    <form method="POST" action="{% url 'login_user' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-dark">USERNAME (ชื่อผู้ใช้งาน)</label>
+                            <input type="text" name="username" class="form-control border-2" placeholder="กรอก Username ของคุณ" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-dark">PASSWORD (รหัสผ่าน)</label>
+                            <input type="password" name="password" class="form-control border-2" placeholder="กรอกรหัสผ่าน" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-info text-white fw-bold py-2 shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> เข้าสู่ระบบ (LOGIN)
+                            </button>
+                            <a href="{% url 'index' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-arrow-left"></i> กลับหน้าแรก (Back to Home)
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ฟอร์มสมัครสมาชิก (ล็อกเฉพาะภาษาอังกฤษและตัวเลข) -->
+                <div class="tab-pane fade" id="register-pane">
+                    <form method="POST" action="{% url 'register' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-primary">USERNAME (ภาษาอังกฤษและตัวเลขเท่านั้น)</label>
+                            <input type="text" name="reg_username" class="form-control border-2" 
+                                   placeholder="เช่น somchai99 (ห้ามใช้ภาษาไทย/เว้นวรรค)" 
+                                   pattern="[A-Za-z0-9_]+" 
+                                   oninput="this.value = this.value.replace(/[^A-Za-z0-9_]/g, '');" required>
+                            <small class="text-muted" style="font-size: 0.72rem;">* ระบบรองรับเฉพาะ A-Z, a-z, 0-9 และ _ เท่านั้น</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-dark">PASSWORD (รหัสผ่าน)</label>
+                            <input type="password" name="reg_password" class="form-control border-2" placeholder="ตั้งรหัสผ่าน" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-dark">CONFIRM PASSWORD (ยืนยันรหัสผ่าน)</label>
+                            <input type="password" name="reg_confirm_password" class="form-control border-2" placeholder="กรอกรหัสผ่านอีกครั้ง" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success fw-bold py-2 shadow-sm">
+                                <i class="bi bi-check-circle-fill me-1"></i> ยืนยันการสมัครสมาชิก (REGISTER)
+                            </button>
+                            <a href="{% url 'index' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-arrow-left"></i> กลับหน้าแรก (Back to Home)
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

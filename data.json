@@ -1,0 +1,18 @@
+[
+{
+  "model": "booking.courtbooking",
+  "pk": 1,
+  "fields": {
+    "customer_name": "tanakrit_t",
+    "phone_number": "0832165498",
+    "venue_name": "มหาวิทยาลัยศรีปทุม (SPU Badminton Arena)",
+    "court_number": "COURT 1",
+    "booking_date": "2026-11-20",
+    "start_time": "10:00:00",
+    "end_time": "12:00:00",
+    "equipment_summary": "รองเท้าแบดมินตัน 1 คู่ (+60฿)",
+    "total_price": "260.00",
+    "created_at": "2026-11-16T17:05:04.337Z"
+  }
+}
+]

@@ -1,0 +1,553 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .slot-available-btn {
+        background-color: #198754;
+        color: #ffffff;
+        border: 2px solid #198754;
+        transition: all 0.2s ease-in-out;
+    }
+    .slot-available-btn:hover {
+        background-color: #146c43;
+        border-color: #146c43;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(25, 135, 84, 0.35);
+    }
+    .slot-selected-btn {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.35);
+    }
+    .day-tab-btn {
+        transition: all 0.15s ease-in-out;
+    }
+    .day-tab-btn.active {
+        background-color: #0ea5e9 !important;
+        color: #ffffff !important;
+        border-color: #0ea5e9 !important;
+        box-shadow: 0 3px 8px rgba(14, 165, 233, 0.35);
+    }
+    .form-col-card {
+        min-height: 760px;
+        border: 1px solid rgba(14, 165, 233, 0.35) !important;
+        border-top: 4px solid #0ea5e9 !important;
+    }
+</style>
+
+<!-- แบนเนอร์บนหัวเว็บของหน้าจองสนาม (ดึงรูปภาพจาก static/booking/images/image.png) -->
+<div class="text-white d-flex align-items-center py-5 shadow-sm" style="min-height: 290px; background: linear-gradient(rgba(15, 23, 42, 0.56), rgba(2, 132, 199, 0.62)), url('{% static 'booking/images/image.png' %}') center/cover no-repeat;">
+    <div class="container text-center py-3">
+        <span class="badge bg-info text-dark fw-bold px-3 py-2 rounded-pill mb-3 shadow-sm">
+            <i class="bi bi-calendar2-check-fill me-1"></i> ONLINE COURT RESERVATION SYSTEM
+        </span>
+        <h1 class="display-5 fw-bold mb-2" style="text-shadow: 0 2px 10px rgba(0,0,0,0.5);">ระบบจองสนามแบดมินตัน & เช่าอุปกรณ์ออนไลน์</h1>
+        <p class="lead text-white mb-0" style="text-shadow: 0 1px 6px rgba(0,0,0,0.5);">ตรวจสอบตารางคอร์ทว่างล่วงหน้า 7 วัน และกรอกข้อมูลเพื่อยืนยันสิทธิ์เข้าใช้บริการได้ทันที</p>
+    </div>
+</div>
+
+<!-- ยืดระยะห่างบน-ล่างของทั้งหน้าให้ดูโปร่งเต็มตา -->
+<div class="container-fluid px-4 my-5 pb-5" style="min-height: 85vh;">
+
+    <!-- ตารางสถานะคอร์ทและเวลาที่ว่าง -->
+    <div class="card shadow-sm rounded-4 overflow-hidden mb-5" style="border: 1px solid rgba(14, 165, 233, 0.35); border-top: 4px solid #0ea5e9 !important;">
+        <div class="card-header bg-white py-4 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h5 class="fw-bold mb-2 text-dark">
+                    <i class="bi bi-calendar2-week-fill text-info me-2"></i> ตารางคอร์ทแบดมินตันและเวลาที่ว่าง
+                </h5>
+                <div class="small text-muted d-flex flex-wrap align-items-center gap-2">
+                    <span><i class="bi bi-calendar-check text-primary me-1"></i> กำลังดูวันที่: <strong class="text-primary" id="headerSelectedDateText">{{ today_date|date:"d/m/Y" }}</strong></span>
+                    <span>|</span>
+                    <span><i class="bi bi-clock text-info me-1"></i> เวลาเปิดให้บริการ: <strong class="text-dark">09:00 - 19:30 น. (6 รอบ/สนาม)</strong></span>
+                    <span>|</span>
+                    <span><i class="bi bi-grid-fill text-success me-1"></i> คอร์ทว่างรวมทั้งหมด: <span class="badge bg-success fs-5 px-3 py-2 ms-1 shadow-sm" id="headerTotalFreeBadge">{{ available_slots_today_count }} / {{ max_daily_slots }} รอบ</span></span>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-success fs-6 px-3 py-2 shadow-sm">ว่าง (คลิกเลือกเวลาจองได้ทันที)</span>
+                <span class="badge bg-primary fs-6 px-3 py-2 shadow-sm">กำลังเลือก (Selected)</span>
+                <span class="badge bg-danger fs-6 px-3 py-2 shadow-sm">จองแล้ว (Booked)</span>
+            </div>
+        </div>
+
+        <!-- แถบปุ่มเลือกวันล่วงหน้า 7 วัน -->
+        <div class="bg-light px-4 py-3 border-bottom d-flex flex-wrap align-items-center gap-2">
+            <span class="fw-bold small text-dark me-1"><i class="bi bi-calendar3 text-info me-1"></i> เลือกดูวัน:</span>
+            <div class="d-flex flex-wrap gap-2" id="daySelectorBar">
+                {% for d in date_options %}
+                <button type="button" 
+                        class="btn btn-sm btn-outline-secondary bg-white text-dark fw-bold rounded-pill px-3 py-1 day-tab-btn {% if forloop.first %}active{% endif %}"
+                        data-date="{{ d.value }}"
+                        data-label="{{ d.label }}"
+                        onclick="switchScheduleDate(this, '{{ d.value }}', '{{ d.label }}')">
+                    {{ d.label }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card-body p-4 bg-white">
+            <div class="table-responsive">
+                <table class="table table-bordered text-center align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="py-3" style="width: 22%;">สนาม (Court)</th>
+                            <th class="py-3">09:00 - 10:30</th>
+                            <th class="py-3">10:30 - 12:00</th>
+                            <th class="py-3">13:00 - 14:30</th>
+                            <th class="py-3">14:30 - 16:00</th>
+                            <th class="py-3">16:00 - 17:30</th>
+                            <th class="py-3">18:00 - 19:30</th>
+                            <th class="py-3">จำนวนคอร์ทว่างวันนี้</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody">
+                        {% for row in today_schedule %}
+                        <tr data-court="{{ row.court.court_number }}">
+                            <td class="text-start bg-light py-3 px-3">
+                                <div class="fw-bold text-dark">COURT {{ row.court.court_number }} (สนามที่ {{ row.court.court_number }})</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ row.court.description }}</div>
+                            </td>
+                            {% for s in row.slots %}
+                            <td class="slot-cell py-3" data-court="{{ row.court.court_number }}" data-slot="{{ s.value }}">
+                                {% if s.is_booked %}
+                                    <span class="badge bg-danger w-100 py-2">จองแล้ว</span>
+                                {% else %}
+                                    <button type="button" class="btn btn-sm w-100 py-2 fw-bold slot-available-btn" 
+                                            onclick="selectScheduleSlot(this, '{{ row.court.court_number }}', '{{ s.value }}')">ว่าง</button>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            <td class="py-3">
+                                <span class="badge bg-info text-dark fw-bold fs-6 px-3 py-2 court-free-badge">ว่าง {{ row.free_count }} / 6 รอบ</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row g-4 justify-content-center">
+            
+            <!-- คอลัมน์ซ้าย (4 ส่วน) -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm rounded-4 overflow-hidden h-100 form-col-card">
+                    <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold text-dark text-uppercase">
+                            <i class="bi bi-book-half text-info me-2"></i> HOW TO BOOK (วิธีใช้งานระบบจองสนาม)
+                        </h6>
+                        <span class="badge bg-info-subtle text-info border border-info fw-bold">คู่มือผู้ใช้</span>
+                    </div>
+                    <div class="card-body p-4 bg-white d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-start mb-4">
+                                <span class="badge bg-info text-white rounded-circle me-3 mt-1" style="width: 28px; height: 28px; line-height: 20px;">1</span>
+                                <div>
+                                    <div class="fw-bold text-dark mb-1">เลือกดูวันและตรวจสอบตารางคอร์ทว่าง</div>
+                                    <p class="text-muted mb-0 small">คลิกเลือกวันที่ต้องการดูจากแถบด้านบน (ล่วงหน้าได้ 7 วัน) แล้วกดปุ่มสีเขียว <span class="text-success fw-bold">"ว่าง"</span> เพื่อดึงข้อมูลวัน สนาม และเวลามาใส่ในฟอร์มอัตโนมัติ</p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-start mb-4">
+                                <span class="badge bg-info text-white rounded-circle me-3 mt-1" style="width: 28px; height: 28px; line-height: 20px;">2</span>
+                                <div>
+                                    <div class="fw-bold text-dark mb-1">กรอกข้อมูลการจอง (Fill Booking Details)</div>
+                                    <p class="text-muted mb-0 small">ระบุเบอร์โทรศัพท์ 10 หลัก ตรวจสอบสถานที่ (Venue) หมายเลขสนาม (Court) วันที่ และช่วงเวลาที่ต้องการ (ค่าบริการสนามรอบละ <strong>150 บาท / 1.5 ชม.</strong>)</p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-start mb-4">
+                                <span class="badge bg-info text-white rounded-circle me-3 mt-1" style="width: 28px; height: 28px; line-height: 20px;">3</span>
+                                <div>
+                                    <div class="fw-bold text-dark mb-1">เลือกเช่าอุปกรณ์เสริม (Equipment Rental)</div>
+                                    <p class="text-muted mb-0 small">หากต้องการเช่าไม้แบดมินตันหรือลูกแบดมินตัน สามารถกดปุ่ม <strong>+ / -</strong> ในกล่องด้านขวา โดยระบบจะเช็กจำนวนคงเหลือในคลัง (SQL Stock) และคำนวณยอดรวมให้อัตโนมัติ</p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-start mb-4">
+                                <span class="badge bg-success text-white rounded-circle me-3 mt-1" style="width: 28px; height: 28px; line-height: 20px;">4</span>
+                                <div>
+                                    <div class="fw-bold text-dark mb-1">ยืนยันการจอง & รับใบเสร็จ QR Code</div>
+                                    <p class="text-muted mb-0 small">กดปุ่ม <strong>Confirm Booking (ยืนยันการจอง)</strong> ระบบจะบันทึกข้อมูลลงฐานข้อมูล ตัดสต็อกอุปกรณ์ทันที และแสดงใบเสร็จพร้อม QR Code สำหรับชำระเงินหน้าเคาน์เตอร์</p>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-warning border-0 py-3 px-3 mb-4 small">
+                                <i class="bi bi-exclamation-circle-fill me-1"></i> <strong>หมายเหตุ:</strong> หากกดยกเลิกการจองในหน้าแรก ระบบจะคืนสถานะคอร์ทว่างและคืนจำนวนอุปกรณ์กลับเข้าคลังให้อัตโนมัติ
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-3 bg-light border small">
+                            <div class="fw-bold text-dark mb-2"><i class="bi bi-geo-alt-fill text-info me-1"></i> ข้อมูลสนามมาตรฐาน (dbo.Courts)</div>
+                            {% for c in courts_list %}
+                                <div class="text-muted mb-1" style="font-size: 0.78rem;">• <strong>Court {{ c.court_number }} (สนาม {{ c.court_number }}):</strong> {{ c.description }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- คอลัมน์กลาง (4 ส่วน) -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm rounded-4 overflow-hidden h-100 form-col-card">
+                    <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold text-dark text-uppercase">
+                            <i class="bi bi-calendar-plus me-2 text-info"></i>
+                            {% if booking %}Edit Booking (แก้ไขการจองของลูกค้า){% else %}1. Court Booking Form (แบบฟอร์มจองสนาม){% endif %}
+                        </h6>
+                    </div>
+
+                    <div class="card-body p-4 bg-white d-flex flex-column justify-content-between">
+                        <div>
+                            {% if error %}
+                            <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center mb-4" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                                <div class="small"><strong>ทำรายการไม่สำเร็จ (Booking Failed):</strong> {{ error }}</div>
+                            </div>
+                            {% endif %}
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-info">USERNAME (ชื่อผู้ใช้งาน - ภาษาอังกฤษเท่านั้น)</label>
+                                <input type="text" name="username" id="usernameInput" class="form-control form-control-lg border-2 bg-light fw-bold" 
+                                       value="{% if booking %}{{ booking.customer_name }}{% else %}{{ user.username }}{% endif %}" readonly>
+                                <div id="thaiNameWarning" class="text-danger small fw-bold mt-1 d-none">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> ชื่อบัญชีของคุณมีภาษาไทย กรุณาออกจากระบบแล้วสมัครใหม่ด้วยชื่อภาษาอังกฤษล้วน (A-Z, 0-9) เพื่อป้องกันข้อมูลแสดงผลผิดพลาด
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-dark">PHONE NUMBER (เบอร์โทรศัพท์ติดต่อ - 10 หลัก)</label>
+                                <input type="tel" name="phone" id="phoneInput" class="form-control form-control-lg border-2" 
+                                       placeholder="กรอกเบอร์โทร 10 หลัก เช่น 0812345678" 
+                                       maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric"
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);"
+                                       value="{% if booking %}{{ booking.phone_number }}{% else %}{{ data.phone }}{% endif %}" required>
+                                <small class="text-muted" style="font-size: 0.75rem;">* บังคับกรอกตัวเลข 0-9 ให้ครบ 10 หลัก (ไม่มีขีด)</small>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-7 mb-2">
+                                    <label class="form-label fw-bold small text-info">VENUE (สถานที่)</label>
+                                    <select name="venue" class="form-select form-select-lg border-2 border-info-subtle bg-light fs-6">
+                                        {% for v in venues_list %}
+                                            <option value="{{ v.name }}" {% if booking.venue_name == v.name %}selected{% endif %}>{{ v.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-5 mb-2">
+                                    <label class="form-label fw-bold small text-info">COURT (สนามย่อย)</label>
+                                    <select name="court" id="courtSelect" class="form-select form-select-lg border-2 border-info-subtle fs-6">
+                                        {% for c in courts_list %}
+                                            <option value="{{ c.court_number }}" {% if booking.court_number == c.court_number or data.court == c.court_number %}selected{% endif %}>COURT {{ c.court_number }} (สนาม {{ c.court_number }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-info">
+                                    <i class="bi bi-calendar-event me-1"></i> BOOKING DATE (วันที่ต้องการจอง - ล่วงหน้า 7 วัน)
+                                </label>
+                                <select name="date" id="bookingDateSelect" class="form-select form-select-lg border-2 border-info-subtle fs-6" onchange="syncTopDateFromDropdown()" required>
+                                    {% if booking %}
+                                        <option value="{{ booking.booking_date|date:'Y-m-d' }}" selected>{{ booking.booking_date|date:'d/m/Y' }} (วันที่จองเดิม)</option>
+                                    {% endif %}
+                                    {% for d in date_options %}
+                                        <option value="{{ d.value }}" {% if data.date == d.value %}selected{% endif %}>{{ d.label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-info">
+                                    <i class="bi bi-clock-fill me-1"></i> TIME SLOT (ช่วงเวลาที่เข้าใช้บริการ)
+                                </label>
+                                <select id="timeSlot" class="form-select form-select-lg border-2 fs-6" onchange="splitTimeSlot()" required>
+                                    <option value="" disabled {% if not data.slot and not existing_slot %}selected{% endif %}>-- เลือกช่วงเวลา (Select Time Slot) --</option>
+                                    <option value="09:00-10:30" {% if data.slot == '09:00-10:30' or existing_slot == '09:00-10:30' %}selected{% endif %}>09:00 - 10:30 น. (รอบเช้า 1 / Morning 1)</option>
+                                    <option value="10:30-12:00" {% if data.slot == '10:30-12:00' or existing_slot == '10:30-12:00' %}selected{% endif %}>10:30 - 12:00 น. (รอบเช้า 2 / Morning 2)</option>
+                                    <option value="13:00-14:30" {% if data.slot == '13:00-14:30' or existing_slot == '13:00-14:30' %}selected{% endif %}>13:00 - 14:30 น. (รอบบ่าย 1 / Afternoon 1)</option>
+                                    <option value="14:30-16:00" {% if data.slot == '14:30-16:00' or existing_slot == '14:30-16:00' %}selected{% endif %}>14:30 - 16:00 น. (รอบบ่าย 2 / Afternoon 2)</option>
+                                    <option value="16:00-17:30" {% if data.slot == '16:00-17:30' or existing_slot == '16:00-17:30' %}selected{% endif %}>16:00 - 17:30 น. (รอบเย็น 1 / Evening 1)</option>
+                                    <option value="18:00-19:30" {% if data.slot == '18:00-19:30' or existing_slot == '18:00-19:30' %}selected{% endif %}>18:00 - 19:30 น. (รอบค่ำ 2 / Evening 2)</option>
+                                </select>
+
+                                <input type="hidden" name="start" id="startHidden">
+                                <input type="hidden" name="end" id="endHidden">
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-3 bg-info-subtle border border-info-subtle small text-dark">
+                            <i class="bi bi-info-circle-fill text-info me-1"></i> <strong>อัตราค่าบริการสนาม:</strong> 150 บาท / รอบ (1 ชั่วโมง 30 นาที) รวมค่าไฟและสิ่งอำนวยความสะดวกมาตรฐาน
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- คอลัมน์ขวา (4 ส่วน) -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm rounded-4 overflow-hidden h-100 form-col-card">
+                    <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold text-dark">
+                            <i class="bi bi-bag-plus-fill text-info me-2"></i> 2. EQUIPMENT & STOCK (เช่าอุปกรณ์ & คลัง)
+                        </h6>
+                        <span class="badge bg-info-subtle text-info border border-info">dbo.Equipment</span>
+                    </div>
+
+                    <div class="card-body p-4 bg-white d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="mb-4 p-3 rounded-3 bg-light border">
+                                <div class="fw-bold small text-dark mb-2"><i class="bi bi-box-seam text-info me-1"></i> สถานะคลังอุปกรณ์ปัจจุบัน (SQL Live Inventory)</div>
+                                <table class="table table-sm table-bordered bg-white text-center mb-0" style="font-size: 0.8rem;">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="py-2">อุปกรณ์ (Item)</th>
+                                            <th class="py-2">ราคา (Price)</th>
+                                            <th class="py-2">คงเหลือ (Stock)</th>
+                                            <th class="py-2">ถูกเช่า (Rented)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for eq in equipments_list %}
+                                        <tr>
+                                            <td class="text-start fw-bold py-2">{{ eq.code_key|upper }}</td>
+                                            <td class="py-2">{{ eq.price_per_unit }}฿</td>
+                                            <td class="text-success fw-bold py-2">{{ eq.stock_quantity }}</td>
+                                            <td class="text-danger fw-bold py-2">{{ eq.rented_quantity }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- ไม้แบดมินตัน -->
+                            <div class="p-3 mb-4 rounded-3 bg-light border">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <div class="fw-bold text-dark">Badminton Racket (ไม้แบดมินตัน)</div>
+                                        <small class="text-muted">{{ racket_eq.price_per_unit|default:"60" }} บาท / คู่ ({{ racket_eq.unit_label|default:"Pair" }})</small>
+                                    </div>
+                                    <span class="badge bg-success fs-6 px-3 py-2 shadow-sm">เหลือในคลัง: <span id="racketStockMax">{{ racket_eq.stock_quantity|default:"20" }}</span></span>
+                                </div>
+                                <div class="input-group input-group-lg">
+                                    <button type="button" class="btn btn-outline-dark fw-bold px-4" onclick="updateQty('racket', -1)">-</button>
+                                    <input type="text" id="racket_qty_display" class="form-control text-center fw-bold bg-white" value="{{ old_racket_qty|default:'0' }}" readonly>
+                                    <input type="hidden" name="racket_qty" id="racket_qty" value="{{ old_racket_qty|default:'0' }}">
+                                    <button type="button" class="btn btn-outline-dark fw-bold px-4" onclick="updateQty('racket', 1)">+</button>
+                                </div>
+                            </div>
+
+                            <!-- ลูกแบดมินตัน -->
+                            <div class="p-3 mb-4 rounded-3 bg-light border">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <div class="fw-bold text-dark">Shuttlecock (ลูกแบดมินตัน)</div>
+                                        <small class="text-muted">{{ shuttle_eq.price_per_unit|default:"40" }} บาท / 4 ลูก ({{ shuttle_eq.unit_label|default:"4 pcs" }})</small>
+                                    </div>
+                                    <span class="badge bg-success fs-6 px-3 py-2 shadow-sm">เหลือในคลัง: <span id="shuttleStockMax">{{ shuttle_eq.stock_quantity|default:"30" }}</span></span>
+                                </div>
+                                <div class="input-group input-group-lg">
+                                    <button type="button" class="btn btn-outline-dark fw-bold px-4" onclick="updateQty('shuttle', -1)">-</button>
+                                    <input type="text" id="shuttle_qty_display" class="form-control text-center fw-bold bg-white" value="{{ old_shuttle_qty|default:'0' }}" readonly>
+                                    <input type="hidden" name="shuttle_qty" id="shuttle_qty" value="{{ old_shuttle_qty|default:'0' }}">
+                                    <button type="button" class="btn btn-outline-dark fw-bold px-4" onclick="updateQty('shuttle', 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="p-3 mb-3 rounded-3 bg-info-subtle border border-info d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-dark fw-bold">Total Payment (ยอดชำระรวมทั้งหมด)</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;" id="priceBreakdownText">ค่าสนาม (150 บาท)</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="fs-2 fw-bold text-success" id="totalPriceDisplay">150</span>
+                                    <span class="fw-bold text-dark small">บาท (THB)</span>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg py-3 fw-bold shadow">
+                                    <i class="bi bi-check-circle-fill me-2"></i> {% if booking %}SAVE CHANGES (บันทึกการแก้ไข){% else %}CONFIRM BOOKING (ยืนยันการจองสนาม){% endif %}
+                                </button>
+                                <a href="{% url 'index' %}" class="btn btn-outline-secondary py-2">
+                                    <i class="bi bi-arrow-left"></i> กลับหน้าแรก (Back to Home)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<script>
+    const allBookedSlots = {{ booked_slots_json|default:"[]"|safe }};
+    let currentScheduleDate = "{{ today_date|date:'Y-m-d' }}";
+
+    function switchScheduleDate(btnEl, dateVal, dateLabel) {
+        currentScheduleDate = dateVal;
+
+        document.querySelectorAll('.day-tab-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+
+        document.getElementById('headerSelectedDateText').innerText = dateLabel;
+
+        const dateSelect = document.getElementById('bookingDateSelect');
+        for (let i = 0; i < dateSelect.options.length; i++) {
+            if (dateSelect.options[i].value === dateVal) {
+                dateSelect.selectedIndex = i;
+                break;
+            }
+        }
+
+        renderScheduleTableForDate(dateVal);
+    }
+
+    function renderScheduleTableForDate(dateVal) {
+        const rows = document.querySelectorAll('#scheduleTableBody tr');
+        let totalFreeAllCourts = 0;
+        let totalMaxSlots = 0;
+
+        rows.forEach(row => {
+            const courtNum = row.getAttribute('data-court');
+            const cells = row.querySelectorAll('.slot-cell');
+            let courtFreeCount = 0;
+
+            cells.forEach(cell => {
+                totalMaxSlots++;
+                const slotVal = cell.getAttribute('data-slot');
+                const [sStart, sEnd] = slotVal.split('-');
+
+                const isBooked = allBookedSlots.some(b =>
+                    b.date === dateVal &&
+                    String(b.court).trim() === String(courtNum).trim() &&
+                    b.start < sEnd &&
+                    b.end > sStart
+                );
+
+                if (isBooked) {
+                    cell.innerHTML = `<span class="badge bg-danger w-100 py-2">จองแล้ว</span>`;
+                } else {
+                    courtFreeCount++;
+                    totalFreeAllCourts++;
+                    cell.innerHTML = `<button type="button" class="btn btn-sm w-100 py-2 fw-bold slot-available-btn" onclick="selectScheduleSlot(this, '${courtNum}', '${slotVal}')">ว่าง</button>`;
+                }
+            });
+
+            const badgeEl = row.querySelector('.court-free-badge');
+            if (badgeEl) {
+                badgeEl.innerText = `ว่าง ${courtFreeCount} / ${cells.length} รอบ`;
+            }
+        });
+
+        document.getElementById('headerTotalFreeBadge').innerText = `${totalFreeAllCourts} / ${totalMaxSlots} รอบ`;
+    }
+
+    function syncTopDateFromDropdown() {
+        const dateSelect = document.getElementById('bookingDateSelect');
+        const selectedVal = dateSelect.value;
+        const tabBtn = document.querySelector(`.day-tab-btn[data-date="${selectedVal}"]`);
+        if (tabBtn) {
+            switchScheduleDate(tabBtn, selectedVal, tabBtn.getAttribute('data-label'));
+        }
+    }
+
+    function selectScheduleSlot(btnElement, courtNum, slotVal) {
+        document.querySelectorAll('.slot-selected-btn').forEach(btn => {
+            btn.classList.remove('slot-selected-btn');
+            btn.innerText = 'ว่าง';
+        });
+
+        if (btnElement) {
+            btnElement.classList.add('slot-selected-btn');
+            btnElement.innerText = 'เลือกแล้ว ✓';
+        }
+
+        const dateSelect = document.getElementById('bookingDateSelect');
+        for (let i = 0; i < dateSelect.options.length; i++) {
+            if (dateSelect.options[i].value === currentScheduleDate) {
+                dateSelect.selectedIndex = i;
+                break;
+            }
+        }
+
+        document.getElementById('courtSelect').value = courtNum;
+        document.getElementById('timeSlot').value = slotVal;
+        splitTimeSlot();
+    }
+
+    function splitTimeSlot() {
+        const slot = document.getElementById('timeSlot').value;
+        if (slot && slot.includes('-')) {
+            const parts = slot.split('-');
+            document.getElementById('startHidden').value = parts[0];
+            document.getElementById('endHidden').value = parts[1];
+        }
+    }
+
+    function updateQty(type, change) {
+        if (type === 'racket') {
+            let maxStock = (parseInt(document.getElementById('racketStockMax').innerText) || 0) + {{ old_racket_qty|default:'0' }};
+            let qtyInput = document.getElementById('racket_qty');
+            let display = document.getElementById('racket_qty_display');
+            let current = parseInt(qtyInput.value) || 0;
+            let newVal = current + change;
+            if (newVal >= 0 && newVal <= maxStock) {
+                qtyInput.value = newVal;
+                display.value = newVal;
+            }
+        } else if (type === 'shuttle') {
+            let maxStock = (parseInt(document.getElementById('shuttleStockMax').innerText) || 0) + {{ old_shuttle_qty|default:'0' }};
+            let qtyInput = document.getElementById('shuttle_qty');
+            let display = document.getElementById('shuttle_qty_display');
+            let current = parseInt(qtyInput.value) || 0;
+            let newVal = current + change;
+            if (newVal >= 0 && newVal <= maxStock) {
+                qtyInput.value = newVal;
+                display.value = newVal;
+            }
+        }
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        const basePrice = 150;
+        let racketQty = parseInt(document.getElementById('racket_qty').value) || 0;
+        let shuttleQty = parseInt(document.getElementById('shuttle_qty').value) || 0;
+
+        let racketPrice = racketQty * 60;
+        let shuttlePrice = shuttleQty * 40;
+        let extraPrice = racketPrice + shuttlePrice;
+
+        document.getElementById('totalPriceDisplay').innerText = basePrice + extraPrice;
+        
+        let breakdown = `ค่าสนาม (${basePrice} บาท)`;
+        if (racketQty > 0) breakdown += ` + ไม้แบด x${racketQty} (${racketPrice} บาท)`;
+        if (shuttleQty > 0) breakdown += ` + ลูกแบด x${shuttleQty} (${shuttlePrice} บาท)`;
+        
+        document.getElementById('priceBreakdownText').innerText = breakdown;
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+        splitTimeSlot();
+        calculateTotal();
+
+        const uname = document.getElementById('usernameInput').value;
+        if (uname && !/^[A-Za-z0-9_]+$/.test(uname)) {
+            document.getElementById('thaiNameWarning').classList.remove('d-none');
+        }
+    });
+</script>
+{% endblock %}
