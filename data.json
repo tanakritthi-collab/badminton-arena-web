@@ -1,18 +1,88 @@
 [
-{
-  "model": "booking.courtbooking",
-  "pk": 1,
-  "fields": {
-    "customer_name": "tanakrit_t",
-    "phone_number": "0832165498",
-    "venue_name": "มหาวิทยาลัยศรีปทุม (SPU Badminton Arena)",
-    "court_number": "COURT 1",
-    "booking_date": "2026-11-20",
-    "start_time": "10:00:00",
-    "end_time": "12:00:00",
-    "equipment_summary": "รองเท้าแบดมินตัน 1 คู่ (+60฿)",
-    "total_price": "260.00",
-    "created_at": "2026-11-16T17:05:04.337Z"
+  {
+    "model": "booking.venue",
+    "pk": 1,
+    "fields": {
+      "name": "มหาวิทยาลัยศรีปทุม (SPU Badminton Arena)",
+      "address": "2410/2 ถ.พหลโยธิน แขวงเสนานิคม เขตจตุจักร กรุงเทพมหานคร 10900"
+    }
+  },
+  {
+    "model": "booking.court",
+    "pk": 1,
+    "fields": {
+      "venue": 1,
+      "court_number": "COURT 1",
+      "description": "สนามแบดมินตันมาตรฐาน พื้นยางสังเคราะห์ (Standard Court 1)"
+    }
+  },
+  {
+    "model": "booking.court",
+    "pk": 2,
+    "fields": {
+      "venue": 1,
+      "court_number": "COURT 2",
+      "description": "สนามแบดมินตันมาตรฐาน พื้นยางสังเคราะห์ (Standard Court 2)"
+    }
+  },
+  {
+    "model": "booking.court",
+    "pk": 3,
+    "fields": {
+      "venue": 1,
+      "court_number": "COURT 3",
+      "description": "สนามแบดมินตันมาตรฐาน พื้นยางสังเคราะห์ (Standard Court 3)"
+    }
+  },
+  {
+    "model": "booking.court",
+    "pk": 4,
+    "fields": {
+      "venue": 1,
+      "court_number": "COURT 4",
+      "description": "สนามแบดมินตันมาตรฐาน พื้นยางสังเคราะห์ (Standard Court 4)"
+    }
+  },
+  {
+    "model": "booking.equipment",
+    "pk": 1,
+    "fields": {
+      "code_key": "racket",
+      "name": "Badminton Racket (ไม้แบดมินตัน)",
+      "price_per_unit": "60.00",
+      "unit_label": "คู่ (Pair)",
+      "stock_quantity": 20,
+      "rented_quantity": 0,
+      "initial_stock": 20
+    }
+  },
+  {
+    "model": "booking.equipment",
+    "pk": 2,
+    "fields": {
+      "code_key": "shuttle",
+      "name": "Shuttlecock (ลูกแบดมินตัน 4 ลูก)",
+      "price_per_unit": "40.00",
+      "unit_label": "ชุด (4 ลูก)",
+      "stock_quantity": 20,
+      "rented_quantity": 0,
+      "initial_stock": 20
+    }
+  },
+  {
+    "model": "booking.courtbooking",
+    "pk": 1,
+    "fields": {
+      "customer_name": "tanakrit_t",
+      "phone_number": "0832165498",
+      "venue_name": "มหาวิทยาลัยศรีปทุม (SPU Badminton Arena)",
+      "court_number": "COURT 1",
+      "booking_date": "2026-11-20",
+      "start_time": "10:00:00",
+      "end_time": "12:00:00",
+      "equipment_summary": "รองเท้าแบดมินตัน 1 คู่ (+60฿)",
+      "total_price": "260.00",
+      "created_at": "2026-11-16T17:05:04.337Z"
+    }
   }
-}
 ]
