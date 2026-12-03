@@ -28,6 +28,7 @@ SECRET_KEY = 'django-insecure-9vyr&9y%ipgp6b$_p01w1^4#vg#dagub*u-+54vv#!+hm#cv0$
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com']
 
 
 # Application definition
@@ -44,6 +45,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -75,28 +77,13 @@ WSGI_APPLICATION = 'my_badminton.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-if 'DATABASE_URL' in os.environ:
-    # กรณีรันบน Render (ใช้ PostgreSQL บน Cloud)
-    DATABASES = {
-        'default': dj_database_url.config(
-            conn_max_age=600,
-            conn_health_checks=True,
-        )
-    }
-else:
-    # กรณีรันในเครื่องตัวเอง (ใช้ SQL Server ในเครื่อง)
-    DATABASES = {
-        'default': {
-            'ENGINE': 'mssql',
-            'NAME': 'BadmintonDB',
-            'HOST': r'.\SQLEXPRESS',
-            'OPTIONS': {
-                'driver': 'ODBC Driver 17 for SQL Server',
-                'trusted_connection': 'yes',
-                'extra_params': 'TrustServerCertificate=yes;',
-            },
-        }
-    }
+DATABASES = {
+    'default': dj_database_url.config(
+        default='postgresql://spu_badminton_db_user:SNslcvc4Dzx6XBMccCm8UzxlI27V3ZTU@dpg-dc8nl8eq1p3s738m0160-a.singapore-postgres.render.com/spu_badminton_db',
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
+}
 
 
 # Password validation
@@ -123,7 +110,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Bangkok'
 
 USE_I18N = True
 
@@ -133,7 +120,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # เด้งกลับหน้าหลักอัตโนมัติหลังเข้าสู่ระบบและออกจากระบบ
 LOGIN_REDIRECT_URL = '/'
