@@ -14,7 +14,7 @@ class Venue(models.Model):
 
     class Meta:
         db_table = 'Venues'
-        managed = 'DATABASE_URL' in os.environ
+        managed = True
 
     def __str__(self):
         return self.name
@@ -27,7 +27,7 @@ class Court(models.Model):
 
     class Meta:
         db_table = 'Courts'
-        managed = 'DATABASE_URL' in os.environ
+        managed = True
 
     def __str__(self):
         return f"Court {self.court_number}"
@@ -45,7 +45,7 @@ class Equipment(models.Model):
 
     class Meta:
         db_table = 'Equipment'
-        managed = 'DATABASE_URL' in os.environ
+        managed = True
 
     def __str__(self):
         return f"{self.name} (เหลือ {self.stock_quantity})"
@@ -59,7 +59,7 @@ class CustomUser(models.Model):
 
     class Meta:
         db_table = 'Users'
-        managed = 'DATABASE_URL' in os.environ
+        managed = True
 
     def __str__(self):
         return self.username
@@ -79,7 +79,7 @@ class CourtBooking(models.Model):
 
     class Meta:
         db_table = 'CourtBookings'
-        managed = 'DATABASE_URL' in os.environ
+        managed = True
 
     def __str__(self):
         return f"{self.customer_name} - {self.court_number}"
