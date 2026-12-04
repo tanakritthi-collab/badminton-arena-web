@@ -3,8 +3,8 @@
   "model": "booking.venue",
   "pk": 1,
   "fields": {
-    "name": "มหาวิทยาลัยศรีปทุม (SPU Badminton Arena)",
-    "address": "2410/2 ถ.พหลโยธิน แขวงเสนานิคม เขตจตุจักร กรุงเทพมหานคร 10900"
+    "name": "Sripatum University (SPU Badminton Arena)",
+    "address": "อาคารศูนย์กีฬาในร่ม มหาวิทยาลัยศรีปทุม"
   }
 },
 {
@@ -12,8 +12,8 @@
   "pk": 1,
   "fields": {
     "venue": 1,
-    "court_number": "COURT 1",
-    "description": "สนามแบดมินตันมาตรฐาน พื้นยางสังเคราะห์ (Standard Court 1)"
+    "court_number": "1",
+    "description": "สนามมาตรฐานพื้นยาง BWF โซน A (ใกล้ทางเข้า)"
   }
 },
 {
@@ -21,8 +21,8 @@
   "pk": 2,
   "fields": {
     "venue": 1,
-    "court_number": "COURT 2",
-    "description": "สนามแบดมินตันมาตรฐาน พื้นยางสังเคราะห์ (Standard Court 2)"
+    "court_number": "2",
+    "description": "สนามมาตรฐานพื้นยาง BWF โซน A"
   }
 },
 {
@@ -30,8 +30,8 @@
   "pk": 3,
   "fields": {
     "venue": 1,
-    "court_number": "COURT 3",
-    "description": "สนามแบดมินตันมาตรฐาน พื้นยางสังเคราะห์ (Standard Court 3)"
+    "court_number": "3",
+    "description": "สนามมาตรฐานพื้นยาง BWF โซน B (ติดแอร์เย็นพิเศษ)"
   }
 },
 {
@@ -39,8 +39,8 @@
   "pk": 4,
   "fields": {
     "venue": 1,
-    "court_number": "COURT 4",
-    "description": "สนามแบดมินตันมาตรฐาน พื้นยางสังเคราะห์ (Standard Court 4)"
+    "court_number": "4",
+    "description": "สนามมาตรฐานพื้นยาง BWF โซน B (ติดแอร์เย็นพิเศษ)"
   }
 },
 {
@@ -50,9 +50,9 @@
     "code_key": "racket",
     "name": "Badminton Racket (ไม้แบดมินตัน)",
     "price_per_unit": "60.00",
-    "unit_label": "คู่ (Pair)",
-    "stock_quantity": 20,
-    "rented_quantity": 0,
+    "unit_label": "Pair",
+    "stock_quantity": 18,
+    "rented_quantity": 6,
     "initial_stock": 20,
     "last_restock_date": "2026-12-03"
   }
@@ -62,11 +62,11 @@
   "pk": 2,
   "fields": {
     "code_key": "shuttle",
-    "name": "Shuttlecock (ลูกแบดมินตัน 4 ลูก)",
+    "name": "Shuttlecock (ลูกแบดมินตัน)",
     "price_per_unit": "40.00",
-    "unit_label": "ชุด (4 ลูก)",
-    "stock_quantity": 20,
-    "rented_quantity": 0,
+    "unit_label": "4 pcs",
+    "stock_quantity": 17,
+    "rented_quantity": 6,
     "initial_stock": 20,
     "last_restock_date": "2026-12-03"
   }
@@ -75,26 +75,272 @@
   "model": "booking.customuser",
   "pk": 1,
   "fields": {
-    "username": "FEW",
-    "password": "pbkdf2_sha256$1200000$kdojqWaQPXSrT0WS6Q0sGp$4jm50hVb0QNJYKuzOZCQ1dfQtmu6xhy184WF6pyZXWk=",
+    "username": "Ultron",
+    "password": "pbkdf2_sha256$1200000$Z7seoPQIqBRHvJiI7AHqQZ$jcyphzmP9KdHiH2WT+n0n2h09sbl4SyXZ/iZVc0zCZ0=",
     "is_staff": false,
-    "date_joined": "2026-12-03T14:54:01.507Z"
+    "date_joined": "2026-11-22T16:02:22.131Z"
+  }
+},
+{
+  "model": "booking.customuser",
+  "pk": 2,
+  "fields": {
+    "username": "Vision",
+    "password": "pbkdf2_sha256$1200000$cU5ADmmq4kqRPQyEi8kAuM$C+yVPkHbCI6DY5IVAM0N2UlFPd8D5uAYvfn9oFcblcA=",
+    "is_staff": false,
+    "date_joined": "2026-11-22T16:02:48.281Z"
+  }
+},
+{
+  "model": "booking.customuser",
+  "pk": 3,
+  "fields": {
+    "username": "Replay",
+    "password": "pbkdf2_sha256$1200000$WIiX3taiEbZaidopVLxrnp$RT0v2XfgmVD59IIW0Wu0MkK0rf4Odlh32MgSgHozUaU=",
+    "is_staff": false,
+    "date_joined": "2026-11-22T16:03:17.810Z"
+  }
+},
+{
+  "model": "booking.customuser",
+  "pk": 4,
+  "fields": {
+    "username": "plataro",
+    "password": "pbkdf2_sha256$1200000$k3lE4vibn2sbCft0tzcTqV$PrEA2mz+hzbMEnDQYI1dJDryeKj6g8O9rQ3s7MxOQaQ=",
+    "is_staff": false,
+    "date_joined": "2026-11-22T16:03:52.634Z"
+  }
+},
+{
+  "model": "booking.customuser",
+  "pk": 5,
+  "fields": {
+    "username": "somchai",
+    "password": "pbkdf2_sha256$1200000$apIMa9dQ1pgvtWwB4jmUq1$fTIQkhOvmxJKbim8PoW8RPxRINYRI9vDX5MRIhm76xU=",
+    "is_staff": false,
+    "date_joined": "2026-11-22T16:04:14.154Z"
+  }
+},
+{
+  "model": "booking.customuser",
+  "pk": 6,
+  "fields": {
+    "username": "kampol",
+    "password": "pbkdf2_sha256$1200000$YCfgUPJGUvsTEdc6XZ2mBj$XSR/Dq473pP/62t7xwBu+tl704zM9PxxYa6AH2XwHDw=",
+    "is_staff": false,
+    "date_joined": "2026-12-02T14:09:20.092Z"
+  }
+},
+{
+  "model": "booking.customuser",
+  "pk": 7,
+  "fields": {
+    "username": "TK",
+    "password": "pbkdf2_sha256$1200000$UFwOdEzRZo7BwAzeYbKT1u$rt5tHSMfCx2y7mZ2F868JR6oucV5Z4bnYnnUSONz8DY=",
+    "is_staff": false,
+    "date_joined": "2026-12-03T06:16:36.290Z"
+  }
+},
+{
+  "model": "booking.customuser",
+  "pk": 8,
+  "fields": {
+    "username": "tle",
+    "password": "pbkdf2_sha256$1200000$ABbhnUlEwTjuBChZhpwWYQ$KsaIKEzUgRd7yJF8KtfEl2VVjgDZ3WnYf0qt+Med8Yg=",
+    "is_staff": false,
+    "date_joined": "2026-12-03T07:40:48.959Z"
   }
 },
 {
   "model": "booking.courtbooking",
   "pk": 1,
   "fields": {
-    "customer_name": "tanakrit_t",
-    "phone_number": "0832165498",
-    "venue_name": "มหาวิทยาลัยศรีปทุม (SPU Badminton Arena)",
-    "court_number": "COURT 1",
-    "booking_date": "2026-11-20",
-    "start_time": "10:00:00",
+    "customer_name": "Ultron",
+    "phone_number": "0987865211",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "1",
+    "booking_date": "2026-11-24",
+    "start_time": "09:00:00",
+    "end_time": "10:30:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-11-22T16:02:37.669Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 2,
+  "fields": {
+    "customer_name": "Vision",
+    "phone_number": "0987654321",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "2",
+    "booking_date": "2026-11-24",
+    "start_time": "10:30:00",
     "end_time": "12:00:00",
-    "equipment_summary": "รองเท้าแบดมินตัน 1 คู่ (+60฿)",
-    "total_price": "260.00",
-    "created_at": "2026-11-16T17:05:04.337Z"
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-11-22T16:03:03.223Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 3,
+  "fields": {
+    "customer_name": "Replay",
+    "phone_number": "0897654321",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "3",
+    "booking_date": "2026-11-24",
+    "start_time": "13:00:00",
+    "end_time": "14:30:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-11-22T16:03:31.313Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 4,
+  "fields": {
+    "customer_name": "plataro",
+    "phone_number": "0812348765",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "4",
+    "booking_date": "2026-11-24",
+    "start_time": "13:00:00",
+    "end_time": "14:30:00",
+    "equipment_summary": "No Equipment",
+    "total_price": "150.00",
+    "created_at": "2026-11-22T16:04:04.006Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 5,
+  "fields": {
+    "customer_name": "somchai",
+    "phone_number": "0631234567",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "2",
+    "booking_date": "2026-11-24",
+    "start_time": "14:30:00",
+    "end_time": "16:00:00",
+    "equipment_summary": "Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "190.00",
+    "created_at": "2026-11-22T16:04:36.318Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 12,
+  "fields": {
+    "customer_name": "TK",
+    "phone_number": "0931300571",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "4",
+    "booking_date": "2026-12-03",
+    "start_time": "14:30:00",
+    "end_time": "16:00:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-12-03T06:16:51.731Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 13,
+  "fields": {
+    "customer_name": "Replay",
+    "phone_number": "0987865211",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "1",
+    "booking_date": "2026-12-03",
+    "start_time": "09:00:00",
+    "end_time": "10:30:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-12-03T06:17:55.913Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 14,
+  "fields": {
+    "customer_name": "Ultron",
+    "phone_number": "0987654321",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "2",
+    "booking_date": "2026-12-03",
+    "start_time": "10:30:00",
+    "end_time": "12:00:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-12-03T06:18:19.176Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 15,
+  "fields": {
+    "customer_name": "Vision",
+    "phone_number": "0897654321",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "3",
+    "booking_date": "2026-12-03",
+    "start_time": "10:30:00",
+    "end_time": "12:00:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-12-03T06:18:36.327Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 16,
+  "fields": {
+    "customer_name": "somchai",
+    "phone_number": "0812348765",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "2",
+    "booking_date": "2026-12-03",
+    "start_time": "16:00:00",
+    "end_time": "17:30:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-12-03T06:19:25.855Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 17,
+  "fields": {
+    "customer_name": "kampol",
+    "phone_number": "0631234567",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "2",
+    "booking_date": "2026-12-03",
+    "start_time": "18:00:00",
+    "end_time": "19:30:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-12-03T06:20:26.755Z"
+  }
+},
+{
+  "model": "booking.courtbooking",
+  "pk": 18,
+  "fields": {
+    "customer_name": "tle",
+    "phone_number": "0953371922",
+    "venue_name": "Sripatum University (SPU Badminton Arena)",
+    "court_number": "1",
+    "booking_date": "2026-12-03",
+    "start_time": "10:30:00",
+    "end_time": "12:00:00",
+    "equipment_summary": "Racket 1 Pair(s) (+60 THB), Shuttlecock 4 pcs (+40 THB)",
+    "total_price": "250.00",
+    "created_at": "2026-12-03T07:41:23.825Z"
   }
 }
 ]
